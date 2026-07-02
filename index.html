@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surface Area & Volume Quiz</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #334155;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+            padding: 35px;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+        }
+
+        /* --- TITLE BANNER --- */
+        .title-banner {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .title-banner h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .title-banner p {
+            margin: 5px 0 0 0;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        /* --- STUDENT INFO ROW --- */
+        .student-info-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1.5fr;
+            gap: 15px;
+            background: var(--primary); /* Made background darker using the primary color */
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+        }
+
+        @media (max-width: 550px) {
+            .student-info-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            color: #f1f5f9; /* Adjusted label color to white for contrast */
+        }
+
+        .input-group input, .input-group select {
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            box-sizing: border-box;
+            background: var(--card);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* --- ACTIVE PROBLEM SECTION --- */
+        .problem-interface {
+            display: block;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .quiz-header h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .pill {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .canvas-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fdfdfd;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            min-height: 180px;
+            overflow: visible;
+        }
+
+        /* --- OPTIONS BLOCK --- */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .opt-btn {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .opt-btn.correct {
+            background: #ecfdf5;
+            border-color: var(--success);
+            color: #065f46;
+        }
+
+        .opt-btn.wrong {
+            background: #fef2f2;
+            border-color: var(--error);
+            color: #991b1b;
+        }
+
+        .feedback {
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+            transition: background 0.2s;
+        }
+        .next-btn:hover { background: #1d4ed8; }
+
+        /* --- SCORE REPORT MODULE --- */
+        .results-box {
+            text-align: center;
+            display: none;
+            padding: 20px 0;
+        }
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: #f0fdf4;
+            border: 4px solid var(--success);
+            color: var(--success);
+            font-size: 2.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    
+    <div class="title-banner">
+        <h1>Surface Area & Volume Quiz</h1>
+        <p>Interactive Concept Evaluation Dashboard</p>
+    </div>
+
+    <div class="student-info-row" id="student-meta-inputs">
+        <div class="input-group">
+            <label for="fname">FIRST NAME</label>
+            <input type="text" id="fname" placeholder="ENTER FIRST NAME" oninput="forceUppercase(this)">
+        </div>
+        
+        <div class="input-group">
+            <label for="lname">LAST NAME</label>
+            <input type="text" id="lname" placeholder="ENTER LAST NAME" oninput="forceUppercase(this)">
+        </div>
+        
+        <div class="input-group">
+            <label for="grade">GRADE LEVEL</label>
+            <select id="grade" onchange="forceUppercase(this)">
+                <option value="6TH GRADE">6TH GRADE</option>
+                <option value="7TH GRADE">7TH GRADE</option>
+                <option value="8TH GRADE">8TH GRADE</option>
+                <option value="9TH GRADE">9TH GRADE</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="problem-view" class="problem-interface">
+        <div class="quiz-header">
+            <h3 id="panel-heading">Part 1: Geometric Nets</h3>
+            <div class="pill" id="counter-pill">QUESTION 1 / 15</div>
+        </div>
+
+        <div class="canvas-area" id="render-space"></div>
+
+        <div class="options-grid" id="options-space"></div>
+        <div class="feedback" id="feedback-alert"></div>
+
+        <div class="nav-container">
+            <button class="next-btn" id="btn-next" onclick="advanceStep()">Next Question &rarr;</button>
+        </div>
+    </div>
+
+    <div id="results-view" class="results-box">
+        <h2>Evaluation Complete!</h2>
+        <p>Performance calculations cataloged successfully.</p>
+        <div class="score-circle" id="score-metric">0/15</div>
+        <p id="student-summary-text" style="font-weight: 700; color: var(--primary); letter-spacing: 0.02em;"></p>
+        <button class="restart-btn" onclick="resetSession()">Restart Evaluation</button>
+    </div>
+
+</div>
+
+<script>
+    function forceUppercase(element) {
+        element.value = element.value.toUpperCase();
+    }
+
+    const datasets = [
+        { type: 'net', isCube: true,  w: 3, h: 3, d: 3, skew: 0,     lbl: "Standard Profile" },
+        { type: 'net', isCube: false, w: 4, h: 3, d: 2, skew: 0,     lbl: "Standard Profile" },
+        { type: 'net', isCube: true,  w: 2, h: 2, d: 2, skew: -0.2,  lbl: "Oblique Left Vector" },
+        { type: 'net', isCube: false, w: 3, h: 2, d: 2, skew: -0.2,  lbl: "Oblique Left Vector" },
+        { type: 'net', isCube: true,  w: 3, h: 3, d: 3, skew: 0.2,   lbl: "Oblique Right Vector" },
+        { type: 'net', isCube: false, w: 4, h: 2, d: 2, skew: 0.2,   lbl: "Oblique Right Vector" },
+        { type: 'net', isCube: true,  w: 2, h: 2, d: 2, skew: 0,     lbl: "Standard Profile" },
+        { type: 'net', isCube: false, w: 3, h: 3, d: 2, skew: 0,     lbl: "Standard Profile" },
+        { type: 'solid', isCube: true,  dims: [3, 3, 3], name: "Cube" },
+        { type: 'solid', isCube: true,  dims: [2, 2, 2], name: "Cube" },
+        { type: 'solid', isCube: true,  dims: [4, 4, 4], name: "Cube" },
+        { type: 'solid', isCube: false, dims: [4, 2, 3], name: "Rectangular Prism" },
+        { type: 'solid', isCube: false, dims: [3, 5, 2], name: "Rectangular Prism" },
+        { type: 'solid', isCube: false, dims: [2, 4, 3], name: "Rectangular Prism" },
+        { type: 'solid', isCube: false, dims: [5, 2, 4], name: "Rectangular Prism" }
+    ];
+
+    let currentIdx = 0;
+    let scores = 0;
+
+    // --- VECTOR GRAPHICS GENERATORS ---
+    function makeNetSVG(isCube, w, h, d, skewX) {
+        const grid = 18, pad = 25; // High padding safety factor
+        let faces = [], labels = [], mxX, mxY;
+
+        if (isCube) {
+            faces = [[w,0,w,w], [0,w,w,w], [w,w,w,w], [2*w,w,w,w], [3*w,w,w,w], [w,2*w,w,w]];
+            labels = [[w+w/2, 3*w, w, "bottom"], [0, w+w/2, w, "left"], [w, w/2, w, "left"]];
+            mxX = 4*w; mxY = 3*w;
+        } else {
+            faces = [[d,0,w,d], [0,d,d,h], [d,d,w,h], [d+w,d,d,h], [2*d+w,d,w,h], [d,d+h,w,d]];
+            labels = [[d+w/2, d, w, "top"], [d, d+h/2, h, "left"], [d/2, d, d, "top"]];
+            mxX = 2*d+2*w; mxY = 2*d+h;
+        }
+
+        const skewBuf = Math.abs(skewX * mxY * grid);
+        const width = mxX * grid + 2*pad + skewBuf;
+        const height = mxY * grid + 2*pad;
+        const shift = skewX < 0 ? skewBuf : 0;
+        
+        let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow:visible;">`;
+        svg += `<g transform="translate(${pad + shift}, ${pad}) skewX(${skewX * 15})">`;
+        
+        faces.forEach(([fx, fy, fw, fh]) => {
+            let px = fx*grid, py = fy*grid, pw = fw*grid, ph = fh*grid;
+            for(let i=1; i<fw; i++) svg += `<line x1="${px+i*grid}" y1="${py}" x2="${px+i*grid}" y2="${py+ph}" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="2,2"/>`;
+            for(let j=1; j<fh; j++) svg += `<line x1="${px}" y1="${py+j*grid}" x2="${px+pw}" y2="${py+j*grid}" stroke="#cbd5e1" stroke-width="0.5" stroke-dasharray="2,2"/>`;
+            svg += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" stroke="#1e293b" stroke-width="1.3" fill="none"/>`;
+        });
+        svg += `</g>`;
+
+        labels.forEach(([gx, gy, txt, pos]) => {
+            let tx = gx*grid + (gy*grid)*Math.tan((skewX*15)*Math.PI/180) + pad + shift;
+            let ty = gy*grid + pad;
+            if(pos==="top") ty-=12; else if(pos==="bottom") ty+=14; else if(pos==="left") tx-=14;
+            svg += `<text x="${tx}" y="${ty}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" dominant-baseline="central">${txt} cm</text>`;
+        });
+        return svg + `</svg>`;
+    }
+
+    function makeSolidSVG(dims) {
+        const sc = 20, w = dims[0]*sc, h = dims[1]*sc, d = dims[2]*sc;
+        const cw = 260, ch = 170; // Expanded viewbox containment
+        const sx = (cw - w - (d*0.4))/2, sy = (ch + h - (d*0.4))/2;
+        const prj = (x,y,z) => [sx + x + z*0.4, sy - y - z*0.4];
+        
+        const p0=prj(0,0,0), p1=prj(w,0,0), p2=prj(w,h,0), p3=prj(0,h,0);
+        const p4=prj(0,0,d), p5=prj(w,0,d), p6=prj(w,h,d), p7=prj(0,h,d);
+        
+        let svg = `<svg width="${cw}" height="${ch}" style="overflow:visible;">`;
+        const ln = (a,b,dsh) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${dsh?'#cbd5e1':'#1e293b'}" stroke-width="${dsh?1:1.3}" ${dsh?'stroke-dasharray="3,3"':''}/>`;
+        
+        svg += ln(p4,p0,true) + ln(p4,p5,true) + ln(p4,p7,true);
+        svg += ln(p0,p1)+ln(p1,p2)+ln(p2,p3)+ln(p3,p0)+ln(p5,p6)+ln(p6,p7)+ln(p1,p5)+ln(p2,p6)+ln(p3,p7);
+        
+        const t = (a,b,v,ox,oy) => `<text x="${(a[0]+b[0])/2+ox}" y="${(a[1]+b[1])/2+oy}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" dominant-baseline="central">${v} cm</text>`;
+        svg += t(p0,p1,dims[0],0,14) + t(p0,p3,dims[1],-16,0) + t(p1,p5,dims[2],18,-8);
+        return svg + `</svg>`;
+    }
+
+    function generateChoices(cSA, cV) {
+        const set = new Set([`SA = ${cSA} cm², V = ${cV} cm³`]);
+        while(set.size < 4) {
+            let offsetSA = cSA + (Math.random() > 0.5 ? 4 : -4) * (Math.floor(Math.random()*3)+1);
+            let offsetV = cV + (Math.random() > 0.5 ? 2 : -2) * (Math.floor(Math.random()*4)+1);
+            if(offsetSA > 0 && offsetV > 0) set.add(`SA = ${offsetSA} cm², V = ${offsetV} cm³`);
+        }
+        return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuizStep() {
+        const item = datasets[currentIdx];
+        document.getElementById("counter-pill").innerText = `QUESTION ${currentIdx + 1} / 15`;
+        document.getElementById("panel-heading").innerText = currentIdx < 8 ? "PART 1: 2D FLAT NET CONFIGURATIONS" : "PART 2: 3D SOLID OBJECT SHAPES";
+        
+        let sa, vol, graphic;
+        if(item.type === 'net') {
+            sa = item.isCube ? 6*item.w*item.w : 2*(item.w*item.h + item.h*item.d + item.w*item.d);
+            vol = item.isCube ? item.w*item.w*item.w : item.w*item.h*item.d;
+            graphic = makeNetSVG(item.isCube, item.w, item.h, item.d, item.skew);
+        } else {
+            sa = 2 * (item.dims[0]*item.dims[1] + item.dims[1]*item.dims[2] + item.dims[0]*item.dims[2]);
+            vol = item.dims[0] * item.dims[1] * item.dims[2];
+            graphic = makeSolidSVG(item.dims);
+        }
+
+        document.getElementById("render-space").innerHTML = graphic;
+        
+        const choices = generateChoices(sa, vol);
+        const targetStr = `SA = ${sa} cm², V = ${vol} cm³`;
+        const space = document.getElementById("options-space");
+        space.innerHTML = "";
+
+        choices.forEach(c => {
+            const btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerText = c;
+            btn.onclick = () => checkResponse(btn, c, targetStr);
+            space.appendChild(btn);
+        });
+
+        document.getElementById("feedback-alert").style.display = "none";
+        document.getElementById("btn-next").style.display = "none";
+    }
+
+    function checkResponse(el, picked, target) {
+        const f = document.getElementById("fname").value.trim().toUpperCase();
+        const l = document.getElementById("lname").value.trim().toUpperCase();
+        if(!f || !l) {
+            alert("ATTENTION: Please complete your First and Last Name in the info box above before checking your answers!");
+            return;
+        }
+
+        document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+        const fdbk = document.getElementById("feedback-alert");
+        fdbk.style.display = "block";
+
+        if(picked === target) {
+            el.classList.add("correct");
+            fdbk.innerText = "✓ CORRECT CALCULATION RECORDED!";
+            fdbk.style.background = "#d1fae5";
+            fdbk.style.color = "#065f46";
+            scores++;
+        } else {
+            el.classList.add("wrong");
+            fdbk.innerText = `✕ INCORRECT. TARGET VALUE: ${target}`;
+            fdbk.style.background = "#fee2e2";
+            fdbk.style.color = "#991b1b";
+            document.querySelectorAll(".opt-btn").forEach(b => {
+                if(b.innerText === target) b.classList.add("correct");
+            });
+        }
+        document.getElementById("btn-next").style.display = "block";
+    }
+
+    function advanceStep() {
+        currentIdx++;
+        if(currentIdx < datasets.length) {
+            renderQuizStep();
+        } else {
+            document.getElementById("problem-view").style.display = "none";
+            document.getElementById("results-view").style.display = "block";
+            
+            const finalF = document.getElementById("fname").value.trim().toUpperCase();
+            const finalL = document.getElementById("lname").value.trim().toUpperCase();
+            const finalG = document.getElementById("grade").value;
+
+            document.getElementById("score-metric").innerText = `${scores} / 15`;
+            document.getElementById("student-summary-text").innerText = `STUDENT: ${finalL}, ${finalF} [${finalG}]`;
+        }
+    }
+
+    function resetSession() {
+        currentIdx = 0;
+        scores = 0;
+        document.getElementById("fname").value = "";
+        document.getElementById("lname").value = "";
+        document.getElementById("results-view").style.display = "none";
+        document.getElementById("problem-view").style.display = "block";
+        renderQuizStep();
+    }
+
+    renderQuizStep();
+</script>
+
+</body>
+</html>
